@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0ede6">
+  <title>Typecase | Industrial design specimen</title>
+  <link rel="stylesheet" href="./industrial.css">
+  <script defer src="./tilt.js"></script>
+  <style>
+    .stock { display: grid; gap: 10px; flex: 1 1 120px; }
+    .stock .id-label { color: var(--ink-2); }
+    .counter { --persp: 900px; --tilt: 9deg; }
+    .id-motif { font-size: 2.65em; }
+    .mono .id-motif { font: 250 2em/1 var(--f-mono); font-stretch: 87.5%; }
+    .red { color: var(--vermilion); }
+    .plus { font: 200 clamp(26px, 3.4vw, 42px)/1 var(--f-mono); }
+  </style>
+</head>
+<body class="industrial">
+  <div class="id-shell id-fit">
+    <header class="id-top">
+      <div class="id-brand">Typecase</div>
+      <nav class="id-nav" aria-label="Specimen">
+        <button id="reset">Reset</button>
+        <button id="notes" aria-haspopup="dialog">Type notes</button>
+      </nav>
+    </header>
+    <main class="id-main">
+      <section class="id-summary" aria-label="Paper stock">
+        <div class="counter" data-id-tilt>
+          <div class="id-card id-meter" id="meter">
+            <div class="id-reading"><span id="left">20</span><small>/ 20</small></div>
+            <span class="id-watermark id-blind" aria-hidden="true">T</span>
+            <div class="id-scale">
+              <span class="id-label">Sheets left</span>
+              <div class="id-ticks" id="ticks" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stock">
+          <span class="id-label">Stock</span>
+          <h2 class="id-subtitle">Cotton rag</h2>
+          <p class="id-note">Natural white, 240 gsm</p>
+        </div>
+      </section>
+      <section class="id-stage" aria-labelledby="title">
+        <div class="id-head">
+          <h1 class="id-title" id="title">Proof <span class="id-no" id="number">1</span></h1>
+          <dl class="id-status">
+            <div><dt>Trim</dt><dd>A5</dd></div>
+            <div><dt>Process</dt><dd>Letterpress</dd></div>
+          </dl>
+        </div>
+        <div class="id-tray"><div class="id-slots" id="letters" role="group" aria-label="Letter finishes"></div></div>
+        <div class="id-foot">
+          <p class="id-guide" id="guide" aria-live="polite">Select a letter to change its finish.</p>
+          <div class="id-actions">
+            <button class="id-btn" id="clear">Clear</button>
+            <button class="id-btn id-primary" id="pull">Pull proof <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <aside class="id-rail">
+      <section class="id-panel">
+        <div class="id-panel-head"><h2 class="id-subtitle">Typeface</h2><span class="id-meta">4 positions</span></div>
+        <div class="id-seg" role="group" aria-label="Proof typeface">
+          <button aria-pressed="true">Display</button>
+          <button aria-pressed="false">Mono</button>
+        </div>
+        <dl class="id-stats" id="totals"></dl>
+      </section>
+      <section class="id-panel">
+        <div class="id-panel-head"><h2 class="id-subtitle">Press log</h2></div>
+        <dl class="id-log" id="log"></dl>
+      </section>
+    </aside>
+  </div>
+  <dialog class="id-sheet" id="sheet" aria-labelledby="sheet-title">
+    <form method="dialog" class="id-head">
+      <h2 class="id-title" id="sheet-title">Type notes</h2>
+      <button class="id-close" aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <dl class="id-rows">
+      <div class="id-row"><dt><strong>TRJN DaVinci</strong><small>Wordmark and headings</small></dt><dd class="id-value">400</dd></div>
+      <div class="id-row"><dt><strong>Die Grotesk C</strong><small>Copy and controls</small></dt><dd class="id-value">400 / 500</dd></div>
+      <div class="id-row"><dt><strong>Martian Mono</strong><small>Readouts at 87.5% width</small></dt><dd class="id-value">250</dd></div>
+    </dl>
+  </dialog>
+  <script>
+    const byId = id => document.getElementById(id);
+    const finishes = ['Black', 'Red', 'Blind', 'Empty'];
+    const modes = document.querySelectorAll('.id-seg button');
+    let stock, mode;
+    const slots = Array.from('ABCD', (letter, index) => {
+      const button = document.createElement('button');
+      const slot = { letter, button, finish: index };
+      button.className = 'id-slot';
+      button.onclick = () => { slot.finish = (slot.finish + 1) % finishes.length; render(); };
+      byId('letters').append(button);
+      return slot;
+    });
+    function render() {
+      const counts = finishes.map((_, i) => slots.filter(slot => slot.finish === i).length);
+      byId('totals').innerHTML = finishes.map((name, i) =>
+        `<div><dt>${name}</dt><dd class="id-value">${counts[i]}</dd></div>`).join('');
+      modes.forEach((button, i) => button.setAttribute('aria-pressed', i === mode));
+      byId('letters').classList.toggle('mono', mode === 1);
+      slots.forEach(({ button, letter, finish }, i) => {
+        const name = finishes[finish];
+        button.toggleAttribute('data-id-tilt', finish < 2);
+        button.setAttribute('aria-label', `${letter}, ${name}. Change to ${finishes[(finish + 1) % 4]}`);
+        button.innerHTML = (finish === 3
+          ? '<span class="id-well id-plate"><span class="plus">+</span></span>'
+          : `<span class="id-card id-plate${finish === 1 ? ' red' : ''}" data-state="${name.toLowerCase()}">
+              <span class="id-face"><span class="id-index">${i + 1}</span>
+              <span class="id-motif">${letter}</span><span class="id-micro">Typecase</span></span>
+             </span>`) + `<span class="id-caption">${name}</span>`;
+      });
+      byId('number').textContent = Math.min(21 - stock, 20);
+      byId('left').textContent = stock;
+      byId('meter').dataset.level = stock <= 6 ? 'low' : stock <= 12 ? 'mid' : 'ok';
+      byId('ticks').innerHTML = '<i data-on></i>'.repeat(stock) + '<i></i>'.repeat(20 - stock);
+      byId('clear').disabled = counts[3] === slots.length;
+      byId('pull').disabled = !stock || byId('clear').disabled;
+      byId('guide').textContent = !stock ? 'Out of paper. Reset to refill.' : byId('clear').disabled
+        ? 'Select a position to add a letter.' : 'Select a letter to change its finish.';
+    }
+    function reset() {
+      stock = 20;
+      mode = 0;
+      slots.forEach((slot, i) => slot.finish = i);
+      byId('log').innerHTML = '<div><dt>Set</dt><dd>20 sheets loaded.</dd></div>';
+      render();
+    }
+    modes.forEach((button, i) => button.onclick = () => { mode = i; render(); });
+    byId('clear').onclick = () => { slots.forEach(slot => slot.finish = 3); render(); };
+    byId('pull').onclick = () => {
+      const marks = slots.filter(slot => slot.finish !== 3).length;
+      byId('log').insertAdjacentHTML('afterbegin', `<div style="--dot:var(--moss)"><dt>P${String(21 - stock).padStart(2, '0')}</dt><dd>${modes[mode].textContent}, ${marks} impression${marks === 1 ? '' : 's'}.</dd></div>`);
+      stock--;
+      render();
+      byId('guide').textContent = stock ? `Proof ${20 - stock} printed. ${stock} left.` : 'Out of paper. Reset to refill.';
+    };
+    byId('reset').onclick = reset;
+    byId('notes').onclick = () => byId('sheet').showModal();
+    reset();
+  </script>
+</body>
+</html>
